@@ -1,0 +1,244 @@
+<div class="flex flex-col min-h-screen bg-slate-50 px-4 py-6 sm:px-6">
+
+	<div class="flex flex-col flex-1 w-full mx-auto max-w-4xl">
+
+		<!-- Header -->
+		<div class="mb-5">
+			<h1 class="text-2xl font-bold tracking-tight text-primary-600">Create New Order</h1>
+			<p class="mt-1 text-sm text-slate-500">
+				Enter customer information and add products to create an order.
+			</p>
+		</div>
+		<div class="flex flex-col flex-1 rounded-2xl border border-slate-200 bg-white shadow-sm">
+			<form class="flex flex-col flex-1" [formGroup]="orderForm" (submit)="onSubmit()">
+				<div class="flex-1 p-5">
+					<!-- Customer Information -->
+					<section class="space-y-2">
+						<div class="mb-4 flex items-center gap-3 border-b border-slate-100 pb-3">
+							<div class="rounded-lg bg-blue-50 p-2 text-primary-600">
+								<i class="pi pi-user"></i>
+							</div>
+							<div>
+								<h2 class="text-base font-semibold text-slate-900">Customer Information</h2>
+								<p class="text-xs text-slate-500">Basic details about the customer.</p>
+							</div>
+						</div>
+
+						<div class="sm:col-span-2">
+							<label for="customerName" class="mb-1 block text-sm font-medium text-slate-700">
+								Name <span class="text-red-500">*</span>
+							</label>
+							<input
+								formControlName="name"
+								id="customerName"
+								type="text"
+								pInputText
+								pSize="small"
+								class="w-full"
+								placeholder="Enter customer name"
+							/>
+						</div>
+
+						<div formGroupName="address" class="flex items-center justify-between gap-4">
+							<!-- Street -->
+							<div class="w-full">
+								<label for="customerStreet" class="mb-1 block text-sm font-medium text-slate-700">
+									Street <span class="text-red-500">*</span>
+								</label>
+								<input
+									formControlName="street"
+									id="customerStreet"
+									type="text"
+									pInputText
+									pSize="small"
+									class="w-full"
+									placeholder="Enter street address"
+								/>
+							</div>
+
+							<!-- City -->
+							<div class="w-full">
+								<label for="customerCity" class="mb-1 block text-sm font-medium text-slate-700">
+									City <span class="text-red-500">*</span>
+								</label>
+								<input
+									formControlName="city"
+									id="customerCity"
+									type="text"
+									pInputText
+									pSize="small"
+									class="w-full"
+									placeholder="Enter city"
+								/>
+							</div>
+						</div>
+					</section>
+
+					<p-divider/>
+
+					<!-- Order Details -->
+					<section>
+						<div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+							<div class="flex items-center gap-3">
+								<div class="rounded-lg bg-purple-50 p-2 text-primary-600">
+									<i class="pi pi-box"></i>
+								</div>
+								<div>
+									<h2 class="text-base font-semibold text-slate-900">Order Details</h2>
+									<p class="text-xs text-slate-500">Manage products and their items.</p>
+								</div>
+							</div>
+						</div>
+
+						<div formArrayName="orders" class="space-y-4">
+							@for (_ of orders.controls; track $index; let i = $index) {
+								<div [formGroupName]="i" class="overflow-hidden rounded-xl border border-slate-200">
+									<!-- Order Header -->
+									<div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-2">
+										<div class="flex items-center gap-2.5">
+											<p-badge [value]="i + 1"/>
+											<div class="leading-tight">
+												<h3 class="text-sm font-semibold text-slate-800">Order #{{ i + 1 }}</h3>
+												<p class="text-xs text-slate-500">2 items</p>
+											</div>
+										</div>
+
+										<p-button
+											type="button"
+											(click)="removeOrder(i)"
+											label="Remove Order"
+											icon="pi pi-trash"
+											severity="danger"
+											size="small"
+											[text]="true"
+										></p-button>
+									</div>
+
+									<div class="space-y-4 p-4">
+										<!-- Product Name -->
+										<div>
+											<label [for]="'productName' + i" class="mb-1 block text-sm font-medium text-slate-700">
+												Product Name <span class="text-red-500">*</span>
+											</label>
+											<input
+												formControlName="productName"
+												[id]="'productName' + i"
+												type="text"
+												pInputText
+												pSize="small"
+												class="w-full"
+												placeholder="Enter product name"
+											/>
+										</div>
+										<!-- Product Items -->
+										<div>
+											<div class="mb-2">
+												<h4 class="text-sm font-semibold text-slate-800">Product Items</h4>
+												<p class="text-xs text-slate-500">Add SKU and quantity information.</p>
+											</div>
+
+											<div formArrayName="items" class="space-y-2">
+												@for (_ of getItems(i).controls; track $index; let j = $index) {
+													<div [formGroupName]="j" class="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+														<div class="mb-2 flex items-center justify-between">
+														<span
+															class="text-xs font-semibold uppercase tracking-wider text-slate-500">Item {{ j + 1 }}</span>
+															<p-button
+																(click)="removeItemFromOrder(i, j)"
+																type="button"
+																icon="pi pi-trash"
+																severity="danger"
+																size="small"
+																[text]="true"
+																[rounded]="true"
+																ariaLabel="Remove item"
+															/>
+														</div>
+
+														<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+															<div>
+																<label [for]="'sku' + i + '-' + j"
+																       class="mb-1 block text-xs font-medium text-slate-700">
+																	SKU <span class="text-red-500">*</span>
+																</label>
+																<input
+																	formControlName="sku"
+																	[id]="'sku' + i + '-' + j"
+																	type="text"
+																	pInputText
+																	pSize="small"
+																	class="w-full"
+																	placeholder="e.g. SKU-001"
+																/>
+															</div>
+
+															<div>
+																<label [for]="'qty' + i + '-' + j"
+																       class="mb-1 block text-xs font-medium text-slate-700">
+																	Quantity <span class="text-red-500">*</span>
+																</label>
+																<p-inputNumber
+																	formControlName="qty"
+																	[inputId]="'qty' + i + '-' + j"
+																	size="small"
+																	[min]="1"
+																	[showButtons]="true"
+																	placeholder="Enter quantity"
+																	styleClass="w-full"
+																	inputStyleClass="w-full"
+																/>
+															</div>
+														</div>
+													</div>
+												}
+
+											</div>
+											<p-button
+												(click)="addItemToOrder(i)"
+												type="button"
+												label="Add Item"
+												icon="pi pi-plus"
+												size="small"
+												[outlined]="true"
+												styleClass="mt-3 w-full border-dashed"
+											/>
+										</div>
+									</div>
+								</div>
+							}
+						</div>
+
+						<p-button
+							type="button"
+							(click)="addOrder()"
+							label="Add Order"
+							icon="pi pi-plus-circle"
+							severity="info"
+							[outlined]="true"
+							styleClass="mt-4 w-full border-dashed text-sm"
+						/>
+					</section>
+
+				</div>
+				<!--Actions-->
+				<div
+					class="sticky bottom-0 z-10 flex flex-col-reverse justify-end gap-2 rounded-b-2xl border-t border-slate-100 bg-white/95 px-5 py-3 backdrop-blur sm:flex-row">
+					<p-button
+						(click)="resetForm()"
+						type="reset"
+						label="Reset Form"
+						severity="secondary"
+						[outlined]="true"
+						styleClass="text-sm"
+					/>
+					<p-button
+						type="submit"
+						styleClass="text-sm"
+						label="Submit Order"
+						icon="pi pi-check-circle"
+					/>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>

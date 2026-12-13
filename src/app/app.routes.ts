@@ -1,6 +1,15 @@
 import {Routes} from '@angular/router';
-import {OrderComponent} from './workspace/order/order.component';
 
 export const routes: Routes = [
-  {path: '', component: OrderComponent},
+  {
+    path: 'orders/create',
+    loadComponent: () => import('./workspace/order/create-order/create-order.component').then(m => m.CreateOrderComponent)
+  },
+  {
+    path: 'orders/edit/:id',
+    loadComponent: () => import('./workspace/order/edit-order/edit-order.component').then(m => m.EditOrderComponent)
+  },
+
+  // always redirect to order/create route
+  {path: '**', redirectTo: 'orders/create'},
 ];

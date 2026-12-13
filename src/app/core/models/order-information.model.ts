@@ -1,4 +1,5 @@
 export interface OrderInformation {
+  id?: string | number;
   name: string;
   address: {
     street: string;

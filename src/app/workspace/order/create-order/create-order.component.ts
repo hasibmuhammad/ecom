@@ -1,0 +1,35 @@
+import {Component, inject} from '@angular/core';
+import {OrderFormComponent} from "../order-form/order-form.component";
+import {OrderInformation} from "../../../core/models/order-information.model";
+import {OrderService} from "../../../core/services/order.service";
+import {MessageService} from "primeng/api";
+
+@Component({
+  selector: 'app-create-order',
+  imports: [
+    OrderFormComponent
+  ],
+  templateUrl: './create-order.component.html',
+  styleUrl: './create-order.component.css'
+})
+export class CreateOrderComponent {
+  private orderService = inject(OrderService);
+  private messageService = inject(MessageService);
+
+  onSubmit(orderInformation: OrderInformation) {
+    this.orderService.createOrder(orderInformation).subscribe({
+      next: (response) => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Order created successfully',
+        });
+      },
+      error: error => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Failed to create order',
+        })
+      }
+    })
+  }
+}
