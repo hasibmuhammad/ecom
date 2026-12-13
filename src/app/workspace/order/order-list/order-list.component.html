@@ -1,22 +1,17 @@
 <section class="mt-5 px-4">
 	<div class="overflow-hidden max-w-7xl mx-auto rounded-2xl border border-slate-200 bg-white">
-		@if (isLoading) {
-			<p-progressBar mode="indeterminate" [style]="{height: '3px'}"/>
-		}
 		<p-table
 			#dt
-			[value]="orders"
+			[value]="isLoading ? skeletonRows : orders"
 			dataKey="id"
 			size="small"
 			[rowHover]="true"
-			[paginator]="true"
+			[paginator]="!isLoading"
 			[rows]="10"
-			[rowsPerPageOptions]="[5, 10, 20]"
 			[showCurrentPageReport]="true"
 			currentPageReportTemplate="Showing {first} to {last} of {totalRecords} orders"
-			[globalFilterFields]="['name', 'address.city', 'address.street']"
+			[globalFilterFields]="['name', 'phone', 'address.city', 'address.street']"
 			[tableStyle]="{'min-width': '50rem'}"
-			[loading]="isLoading"
 			styleClass="orders-table"
 			paginatorStyleClass="text-xs"
 		>
@@ -29,7 +24,9 @@
 						</div>
 						<div>
 							<h2 class="text-base font-semibold text-slate-900">All Orders</h2>
-							<p class="text-xs text-slate-500">{{ orders.length }} total</p>
+							<p class="text-xs text-slate-500">
+								{{ isLoading ? 'Loading...' : orders.length + ' total' }}
+							</p>
 						</div>
 					</div>
 
@@ -41,7 +38,8 @@
 								pSize="small"
 								type="text"
 								class="w-full"
-								placeholder="Search name or city"
+								placeholder="Search name, phone or city"
+								[disabled]="isLoading"
 								(input)="dt.filterGlobal($any($event.target).value, 'contains')"
 							/>
 						</p-iconfield>
@@ -50,7 +48,7 @@
 							label="Add Order"
 							icon="pi pi-plus"
 							size="small"
-							routerLink="/orders/new"
+							routerLink="/orders/create"
 							styleClass="w-full sm:w-auto"
 						/>
 					</div>
@@ -61,7 +59,8 @@
 			<ng-template #header>
 				<tr>
 					<th pSortableColumn="id" style="width: 5rem">
-						<div class="flex items-center gap-1">#
+						<div class="flex items-center gap-1">
+							<span class="text-sm">#ID</span>
 							<p-sortIcon field="id"/>
 						</div>
 					</th>
@@ -71,11 +70,7 @@
 							<p-sortIcon field="name"/>
 						</div>
 					</th>
-					<th>
-						<div class="flex items-center gap-1">
-							<span class="text-sm">Address</span>
-						</div>
-					</th>
+					<th class="text-sm">Address</th>
 					<th class="text-center text-sm">Products</th>
 					<th class="text-center text-sm">Total Qty</th>
 					<th class="text-center text-sm" style="width: 9rem">Actions</th>
@@ -84,100 +79,133 @@
 
 			<!-- Rows -->
 			<ng-template #body let-order>
-				<tr>
-					<td class="text-sm font-medium text-slate-400">#{{ order.id }}</td>
-
-					<td>
-						<div class="flex items-center gap-3">
-							<p-avatar
-								[label]="order.name.charAt(0).toUpperCase()"
-								shape="circle"
-								styleClass="!bg-primary-50 !text-primary-700 font-semibold"
-							/>
-							<div class="leading-tight">
-								<div class="text-sm font-semibold text-slate-800">{{ order.name }}</div>
-								<div class="inline-flex items-center gap-1.5 text-xs text-slate-700">
-									<i class="pi pi-phone text-xs text-slate-400"></i>
-									{{ order.phone }}
+				@if (isLoading) {
+					<!-- Skeleton row -->
+					<tr>
+						<td>
+							<p-skeleton width="2rem"/>
+						</td>
+						<td>
+							<div class="flex items-center gap-3">
+								<p-skeleton shape="circle" size="2rem"/>
+								<div class="flex-1">
+									<p-skeleton width="8rem" height="0.9rem" styleClass="mb-1.5"/>
+									<p-skeleton width="6rem" height="0.7rem"/>
 								</div>
 							</div>
-						</div>
-					</td>
+						</td>
+						<td>
+							<p-skeleton width="9rem" height="0.7rem" styleClass="mb-1.5"/>
+							<p-skeleton width="5rem" height="0.7rem"/>
+						</td>
+						<td>
+							<p-skeleton width="5rem" height="1.4rem" borderRadius="1rem" styleClass="mx-auto"/>
+						</td>
+						<td>
+							<p-skeleton width="2.5rem" height="1.4rem" borderRadius="1rem" styleClass="mx-auto"/>
+						</td>
+						<td>
+							<div class="flex justify-center gap-1">
+								<p-skeleton shape="circle" size="2rem"/>
+								<p-skeleton shape="circle" size="2rem"/>
+								<p-skeleton shape="circle" size="2rem"/>
+							</div>
+						</td>
+					</tr>
+				} @else {
+					<!-- Real row -->
+					<tr>
+						<td class="text-sm font-medium text-slate-400">#{{ order.id }}</td>
 
-					<td>
-						<div class="text-xs text-slate-500">{{ order.address.street }}</div>
-						<div class="text-xs text-slate-500">{{ order.address.city }}</div>
-					</td>
+						<td>
+							<div class="flex items-center gap-3">
+								<p-avatar
+									[label]="order.name.charAt(0).toUpperCase()"
+									shape="circle"
+									styleClass="!bg-primary-50 !text-primary-700 font-semibold"
+								/>
+								<div class="leading-tight">
+									<div class="text-sm font-semibold text-slate-800">{{ order.name }}</div>
+									<div class="inline-flex items-center gap-1.5 text-xs text-slate-700">
+										<i class="pi pi-phone text-xs text-slate-400"></i>
+										{{ order.phone }}
+									</div>
+								</div>
+							</div>
+						</td>
 
-					<td class="text-center">
-						<p-tag
-							class="text-xs"
-							[value]="order.orders.length + (order.orders.length === 1 ? ' product' : ' products')"
-							severity="info"
-							[rounded]="true"
-						/>
-					</td>
+						<td>
+							<div class="text-xs text-slate-500">{{ order.address.street }}, {{ order.address.city }}</div>
+						</td>
 
-					<td class="text-center">
-						<p-tag class="text-xs" [value]="'10'" severity="success" [rounded]="true"/>
-					</td>
-
-					<td>
-						<div class="flex items-center justify-center gap-1">
-							<p-button
-								icon="pi pi-eye"
-								severity="secondary"
-								size="small"
-								[text]="true"
+						<td class="text-center">
+							<p-tag
+								class="text-xs"
+								[value]="order.orders.length + (order.orders.length === 1 ? ' product' : ' products')"
+								severity="info"
 								[rounded]="true"
-								ariaLabel="Preview order"
-								pTooltip="Preview"
-								tooltipPosition="top"
-								tooltipStyleClass="text-xs"
 							/>
-							<p-button
-								icon="pi pi-pencil"
-								size="small"
-								[text]="true"
-								[rounded]="true"
-								ariaLabel="Edit order"
-								pTooltip="Edit"
-								tooltipPosition="top"
-								tooltipStyleClass="text-xs"
-								[routerLink]="['/orders', order.id, 'edit']"
-							/>
-							<p-button
-								icon="pi pi-trash"
-								severity="danger"
-								size="small"
-								[text]="true"
-								[rounded]="true"
-								ariaLabel="Delete order"
-								pTooltip="Delete"
-								tooltipPosition="top"
-								tooltipStyleClass="text-xs"
-							/>
+						</td>
+
+						<td class="text-center">
+							<p-tag class="text-xs" [value]="totalQty(order) + ''" severity="success" [rounded]="true"/>
+						</td>
+
+						<td>
+							<div class="flex items-center justify-center gap-1">
+								<p-button
+									icon="pi pi-eye"
+									severity="secondary"
+									size="small"
+									[text]="true"
+									[rounded]="true"
+									ariaLabel="Preview order"
+									pTooltip="Preview"
+									tooltipPosition="top"
+									tooltipStyleClass="text-xs"
+								/>
+								<p-button
+									icon="pi pi-pencil"
+									size="small"
+									[text]="true"
+									[rounded]="true"
+									ariaLabel="Edit order"
+									pTooltip="Edit"
+									tooltipPosition="top"
+									tooltipStyleClass="text-xs"
+									[routerLink]="['/orders','edit', order.id]"
+								/>
+								<p-button
+									icon="pi pi-trash"
+									severity="danger"
+									size="small"
+									[text]="true"
+									[rounded]="true"
+									ariaLabel="Delete order"
+									pTooltip="Delete"
+									tooltipPosition="top"
+									tooltipStyleClass="text-xs"
+								/>
+							</div>
+						</td>
+					</tr>
+				}
+			</ng-template>
+
+			<!-- Empty state -->
+			<ng-template>
+				<tr>
+					<td colspan="6">
+						<div class="flex flex-col items-center gap-2 py-12 text-center">
+							<div class="rounded-full bg-slate-100 p-4">
+								<i class="pi pi-inbox text-2xl text-slate-400"></i>
+							</div>
+							<p class="text-sm font-semibold text-slate-700">No orders found</p>
+							<p class="text-xs text-slate-500">Try a different search, or create a new order.</p>
 						</div>
 					</td>
 				</tr>
 			</ng-template>
-
-			<!-- Empty state -->
-			@if (!isLoading) {
-				<ng-template #emptymessage>
-					<tr>
-						<td colspan="6">
-							<div class="flex flex-col items-center gap-2 py-12 text-center">
-								<div class="rounded-full bg-slate-100 p-4">
-									<i class="pi pi-inbox text-2xl text-slate-400"></i>
-								</div>
-								<p class="text-sm font-semibold text-slate-700">No orders found</p>
-								<p class="text-xs text-slate-500">Try a different search, or create a new order.</p>
-							</div>
-						</td>
-					</tr>
-				</ng-template>
-			}
 		</p-table>
 	</div>
 </section>

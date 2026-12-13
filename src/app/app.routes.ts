@@ -15,5 +15,5 @@ export const routes: Routes = [
   },
 
   // always redirect to order/create route
-  {path: '**', redirectTo: 'orders/create'},
+  {path: '**', redirectTo: 'orders'},
 ];

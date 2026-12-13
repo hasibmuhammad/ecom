@@ -10,7 +10,7 @@ import {Tag} from "primeng/tag";
 import {Avatar} from "primeng/avatar";
 import {Tooltip} from "primeng/tooltip";
 import {OrderService} from "../../../core/services/order.service";
-import {ProgressBar} from "primeng/progressbar";
+import {Skeleton} from "primeng/skeleton";
 
 @Component({
   selector: 'app-order-list',
@@ -24,7 +24,7 @@ import {ProgressBar} from "primeng/progressbar";
     Tag,
     Avatar,
     Tooltip,
-    ProgressBar
+    Skeleton
   ],
   templateUrl: './order-list.component.html',
   styleUrl: './order-list.component.css'
@@ -34,6 +34,7 @@ export class OrderListComponent implements OnInit {
   orders: OrderInformation[] = [];
 
   isLoading = false;
+  skeletonRows = Array.from({length: 10}, () => ({}));
 
   ngOnInit() {
     this.loadOrders();
@@ -47,5 +48,11 @@ export class OrderListComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  totalQty(order: OrderInformation): number {
+    return order.orders.reduce(
+      (sum, o) => sum + o.items.reduce((s, i) => s + i.qty, 0), 0
+    );
   }
 }

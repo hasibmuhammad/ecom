@@ -2,7 +2,15 @@ import {Component, EventEmitter, inject, Input, Output} from '@angular/core';
 import {Badge} from "primeng/badge";
 import {Button} from "primeng/button";
 import {Divider} from "primeng/divider";
-import {FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators
+} from "@angular/forms";
 import {InputNumber} from "primeng/inputnumber";
 import {InputText} from "primeng/inputtext";
 import {OrderInformation} from "../../../core/models/order-information.model";
@@ -49,6 +57,10 @@ export class OrderFormComponent {
         this.createOrder()
       ])
     });
+  }
+
+  isInvalid(control: AbstractControl | null): boolean {
+    return !!control && control.invalid && (control.touched || control.dirty);
   }
 
   resetForm() {
