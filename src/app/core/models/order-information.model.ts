@@ -1,6 +1,7 @@
 export interface OrderInformation {
   id?: string | number;
   name: string;
+  phone: string;
   address: {
     street: string;
     city: string;
@@ -15,5 +16,5 @@ export interface Order {
 
 export interface Item {
   sku: string;
-  quantity: number;
+  qty: number;
 }

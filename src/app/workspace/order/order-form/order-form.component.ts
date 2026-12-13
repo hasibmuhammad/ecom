@@ -36,9 +36,10 @@ export class OrderFormComponent {
   }
 
   initForm() {
+    const PHONE_PATTERN = /^(?:\+?88)?01[3-9]\d{8}$/;
     this.orderForm = this.fb.group({
       name: ['', Validators.required],
-
+      phone: ['', [Validators.required, Validators.pattern(PHONE_PATTERN)]],
       address: this.fb.group({
         street: ['', Validators.required],
         city: ['', Validators.required]

@@ -9,7 +9,7 @@ export class OrderService {
   private url = `${environment.apiUrl}/orders`;
 
   getAll() {
-    return this.http.get<OrderInformation>(this.url)
+    return this.http.get<OrderInformation[]>(this.url)
   }
 
   createOrder(payload: OrderInformation) {

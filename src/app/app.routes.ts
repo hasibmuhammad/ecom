@@ -9,6 +9,10 @@ export const routes: Routes = [
     path: 'orders/edit/:id',
     loadComponent: () => import('./workspace/order/edit-order/edit-order.component').then(m => m.EditOrderComponent)
   },
+  {
+    path: 'orders',
+    loadComponent: () => import('./workspace/order/order-list/order-list.component').then(m => m.OrderListComponent)
+  },
 
   // always redirect to order/create route
   {path: '**', redirectTo: 'orders/create'},

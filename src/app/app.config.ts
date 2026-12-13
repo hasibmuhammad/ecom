@@ -15,6 +15,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimationsAsync(),
     providePrimeNG({
+      overlayOptions: {appendTo: 'body'},
       theme: {
         preset: Aura,
         options: {
