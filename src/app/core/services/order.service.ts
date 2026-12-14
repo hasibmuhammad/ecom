@@ -20,6 +20,10 @@ export class OrderService {
     return this.http.get<OrderInformation>(this.url + "/" + id);
   }
 
+  updateOrder(id: number | string, payload: OrderInformation) {
+    return this.http.patch(this.url + "/" + id, payload);
+  }
+
   deleteOrder(id: number | string) {
     return this.http.delete<OrderInformation>(this.url + "/" + id);
   }

@@ -13,6 +13,8 @@ import {OrderService} from "../../../core/services/order.service";
 import {Skeleton} from "primeng/skeleton";
 import {ConfirmDialog} from "primeng/confirmdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
+import {Dialog} from "primeng/dialog";
+import {Badge} from "primeng/badge";
 
 @Component({
   selector: 'app-order-list',
@@ -27,7 +29,9 @@ import {ConfirmationService, MessageService} from "primeng/api";
     Avatar,
     Tooltip,
     Skeleton,
-    ConfirmDialog
+    ConfirmDialog,
+    Dialog,
+    Badge
   ],
   templateUrl: './order-list.component.html',
   styleUrl: './order-list.component.css'
@@ -37,9 +41,11 @@ export class OrderListComponent implements OnInit {
   private confirmationService = inject(ConfirmationService)
   private orderService = inject(OrderService)
 
+  skeletonRows = Array.from({length: 10}, () => ({}));
   orders: OrderInformation[] = [];
   isLoading = false;
-  skeletonRows = Array.from({length: 10}, () => ({}));
+  previewVisible = false;
+  selectedOrder: OrderInformation | null = null;
 
   ngOnInit() {
     this.loadOrders();
@@ -75,13 +81,18 @@ export class OrderListComponent implements OnInit {
 
   onDelete(id: number | string) {
     this.confirmationService.confirm({
-      header: 'Delete order',
+      header: 'Delete order?',
       message: `Are you sure you want to delete the order? This can't be undone.`,
       icon: 'pi pi-trash text-red-400',
       rejectButtonProps: {label: 'Cancel', severity: 'secondary', outlined: true, size: 'small'},
       acceptButtonProps: {label: 'Delete', severity: 'danger', size: 'small'},
       accept: () => this.deleteOrder(id),
     })
+  }
+
+  preview(order: OrderInformation) {
+    this.selectedOrder = order;
+    this.previewVisible = true;
   }
 
   totalQty(order: OrderInformation): number {

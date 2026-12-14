@@ -41,6 +41,7 @@ export class OrderFormComponent {
   @Input() submitButtonLabel = '';
   @Input() saving = false;
   @Output() submitted = new EventEmitter<OrderInformation>();
+  @Input() initialValue: OrderInformation | null = null;
 
   defaultCities = [
     'Dhaka', 'Chattogram', 'Sylhet', 'Rajshahi', 'Khulna', 'Barishal',
@@ -49,6 +50,7 @@ export class OrderFormComponent {
 
   ngOnInit() {
     this.initForm();
+    if (this.initialValue) this.patchForm(this.initialValue);
   }
 
   initForm() {
@@ -60,15 +62,29 @@ export class OrderFormComponent {
         street: ['', Validators.required],
         city: ['', Validators.required]
       }),
-
       orders: this.fb.array([
         this.createOrder()
       ])
     });
   }
 
+  patchForm(order: OrderInformation) {
+    this.orders.clear();
+    order.orders.forEach((o) => {
+      const group = this.createOrder();
+      const items = group.get('items') as FormArray;
+
+      items.clear();
+      o.items.forEach(() => items.push(this.createItem()));
+      this.orders.push(group);
+    });
+
+    this.orderForm.patchValue(order);
+  }
+
   resetForm() {
     this.initForm();
+    if (this.initialValue) this.patchForm(this.initialValue);
   }
 
   get orders(): FormArray {
