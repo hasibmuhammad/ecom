@@ -1,7 +1,7 @@
-<section class="flex flex-col min-h-screen bg-slate-50 px-4 py-6 sm:px-6">
+<section class="flex flex-col min-h-screen bg-slate-50 px-4 py-3 sm:px-6">
 	<div class="flex flex-col flex-1 w-full mx-auto max-w-4xl">
 		<!-- Header -->
-		<div class="mb-5">
+		<div class="mb-2">
 			<h1 class="text-2xl font-bold tracking-tight text-primary-600">Create New Order</h1>
 			<p class="mt-1 text-sm text-slate-500">
 				Enter customer information and add products to create an order.
@@ -36,6 +36,9 @@
 								placeholder="Enter customer name"
 								[class.border-red-400]="isInvalid(orderForm.get('name'))"
 							/>
+							@if (isInvalid(orderForm.get('name'))) {
+								<small class="mt-1 block text-xs text-red-500">Customer name is required.</small>
+							}
 						</div>
 						<div class="sm:col-span-2">
 							<label for="customerPhone" class="mb-1 block text-sm font-medium text-slate-700">
@@ -49,9 +52,19 @@
 								pSize="small"
 								class="w-full"
 								placeholder="Enter phone number"
+								[class.border-red-400]="isInvalid(orderForm.get('phone'))"
 							/>
+							@if (isInvalid(orderForm.get('phone'))) {
+								@if (orderForm.get('phone')?.hasError('required')) {
+									<small class="mt-1 block text-xs text-red-500">Customer phone is required.</small>
+								} @else {
+									<small class="mt-1 block text-xs text-red-500">
+										Enter a valid phone number, e.g. +8801798123006.
+									</small>
+								}
+							}
 						</div>
-						<div formGroupName="address" class="flex items-center justify-between gap-4">
+						<div formGroupName="address" class="flex start justify-between gap-4">
 							<!-- Street -->
 							<div class="w-full">
 								<label for="customerStreet" class="mb-1 block text-sm font-medium text-slate-700">
@@ -65,7 +78,11 @@
 									pSize="small"
 									class="w-full"
 									placeholder="Enter street address"
+									[class.border-red-400]="isInvalid(orderForm.get('address.street'))"
 								/>
+								@if (isInvalid(orderForm.get('address.street'))) {
+									<small class="mt-1 block text-xs text-red-500">Street is required</small>
+								}
 							</div>
 
 							<!-- City -->
@@ -81,7 +98,13 @@
 									pSize="small"
 									class="w-full"
 									placeholder="Enter city"
+									[class.border-red-400]="isInvalid(orderForm.get('address.city'))"
 								/>
+								@if (isInvalid(orderForm.get('address.city'))) {
+									<small class="mt-1 block text-xs text-red-500">
+										City is required
+									</small>
+								}
 							</div>
 						</div>
 					</section>
@@ -111,7 +134,8 @@
 											<p-badge [value]="i + 1"/>
 											<div class="leading-tight">
 												<h3 class="text-sm font-semibold text-slate-800">Order #{{ i + 1 }}</h3>
-												<p class="text-xs text-slate-500">2 items</p>
+												<p
+													class="text-xs text-slate-500">{{ getItems(i).length }} {{ getItems(i).length > 1 ? 'items' : 'item' }}</p>
 											</div>
 										</div>
 
@@ -140,15 +164,21 @@
 												pSize="small"
 												class="w-full"
 												placeholder="Enter product name"
+												[class.border-red-400]="isInvalid(orders.at(i).get('productName'))"
 											/>
+											@if (isInvalid(orders.at(i).get('productName'))) {
+												<small class="mt-1 block text-xs text-red-500">
+													Product name is required
+												</small>
+											}
 										</div>
+
 										<!-- Product Items -->
 										<div>
 											<div class="mb-2">
 												<h4 class="text-sm font-semibold text-slate-800">Product Items</h4>
 												<p class="text-xs text-slate-500">Add SKU and quantity information.</p>
 											</div>
-
 											<div formArrayName="items" class="space-y-2">
 												@for (_ of getItems(i).controls; track $index; let j = $index) {
 													<div [formGroupName]="j" class="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
@@ -181,6 +211,7 @@
 																	pSize="small"
 																	class="w-full"
 																	placeholder="e.g. SKU-001"
+																	[class.border-red-400]="isInvalid(getItems(i).at(j).get('sku'))"
 																/>
 															</div>
 
@@ -198,6 +229,7 @@
 																	placeholder="Enter quantity"
 																	styleClass="w-full"
 																	inputStyleClass="w-full"
+																	[class.border-red-400]="isInvalid(getItems(i).at(j).get('qty'))"
 																/>
 															</div>
 														</div>
@@ -215,6 +247,7 @@
 												styleClass="mt-3 w-full border-dashed"
 											/>
 										</div>
+
 									</div>
 								</div>
 							}
@@ -237,7 +270,6 @@
 					class="sticky bottom-0 z-10 flex flex-col-reverse justify-end gap-2 rounded-b-2xl border-t border-slate-100 bg-white/95 px-5 py-3 backdrop-blur sm:flex-row">
 					<p-button
 						(click)="resetForm()"
-						type="reset"
 						label="Reset Form"
 						severity="secondary"
 						[outlined]="true"

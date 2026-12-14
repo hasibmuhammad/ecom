@@ -72,7 +72,7 @@ export class OrderFormComponent {
   }
 
   getItems(orderIndex: number): FormArray {
-    return this.orders.at(orderIndex).get('items') as FormArray
+    return this.orders.at(orderIndex).get('items') as FormArray;
   }
 
   createItem() {
