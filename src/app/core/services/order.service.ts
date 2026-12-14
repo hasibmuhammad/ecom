@@ -8,11 +8,20 @@ export class OrderService {
   private http = inject(HttpClient);
   private url = `${environment.apiUrl}/orders`;
 
+  createOrder(payload: OrderInformation) {
+    return this.http.post<OrderInformation>(this.url, payload);
+  }
+
   getAll() {
     return this.http.get<OrderInformation[]>(this.url)
   }
 
-  createOrder(payload: OrderInformation) {
-    return this.http.post<OrderInformation>(this.url, payload);
+  getOrder(id: number | string) {
+    return this.http.get<OrderInformation>(this.url + "/" + id);
   }
+
+  deleteOrder(id: number | string) {
+    return this.http.delete<OrderInformation>(this.url + "/" + id);
+  }
+
 }

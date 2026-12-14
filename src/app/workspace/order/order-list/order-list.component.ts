@@ -11,6 +11,8 @@ import {Avatar} from "primeng/avatar";
 import {Tooltip} from "primeng/tooltip";
 import {OrderService} from "../../../core/services/order.service";
 import {Skeleton} from "primeng/skeleton";
+import {ConfirmDialog} from "primeng/confirmdialog";
+import {ConfirmationService, MessageService} from "primeng/api";
 
 @Component({
   selector: 'app-order-list',
@@ -24,15 +26,18 @@ import {Skeleton} from "primeng/skeleton";
     Tag,
     Avatar,
     Tooltip,
-    Skeleton
+    Skeleton,
+    ConfirmDialog
   ],
   templateUrl: './order-list.component.html',
   styleUrl: './order-list.component.css'
 })
 export class OrderListComponent implements OnInit {
+  private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService)
   private orderService = inject(OrderService)
-  orders: OrderInformation[] = [];
 
+  orders: OrderInformation[] = [];
   isLoading = false;
   skeletonRows = Array.from({length: 10}, () => ({}));
 
@@ -48,6 +53,35 @@ export class OrderListComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  deleteOrder(id: number | string) {
+    return this.orderService.deleteOrder(id).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Order deleted successfully',
+        });
+        this.loadOrders();
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Failed to delete the order',
+        });
+      }
+    })
+  }
+
+  onDelete(id: number | string) {
+    this.confirmationService.confirm({
+      header: 'Delete order',
+      message: `Are you sure you want to delete the order? This can't be undone.`,
+      icon: 'pi pi-trash text-red-400',
+      rejectButtonProps: {label: 'Cancel', severity: 'secondary', outlined: true, size: 'small'},
+      acceptButtonProps: {label: 'Delete', severity: 'danger', size: 'small'},
+      accept: () => this.deleteOrder(id),
+    })
   }
 
   totalQty(order: OrderInformation): number {

@@ -18,20 +18,25 @@ export class CreateOrderComponent {
   private orderService = inject(OrderService);
   private messageService = inject(MessageService);
 
+  isSaving = false;
+
   onSubmit(orderInformation: OrderInformation) {
+    this.isSaving = true;
     this.orderService.createOrder(orderInformation).subscribe({
-      next: (response) => {
+      next: () => {
         this.messageService.add({
           severity: 'success',
           summary: 'Order created successfully',
         });
         this.router.navigate(['/orders']);
+        this.isSaving = false;
       },
-      error: error => {
+      error: () => {
         this.messageService.add({
           severity: 'error',
           summary: 'Failed to create order',
-        })
+        });
+        this.isSaving = false;
       }
     })
   }

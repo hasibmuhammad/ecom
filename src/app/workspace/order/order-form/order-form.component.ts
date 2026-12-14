@@ -14,6 +14,7 @@ import {
 import {InputNumber} from "primeng/inputnumber";
 import {InputText} from "primeng/inputtext";
 import {OrderInformation} from "../../../core/models/order-information.model";
+import {Select} from "primeng/select";
 
 @Component({
   selector: 'app-order-form',
@@ -24,7 +25,8 @@ import {OrderInformation} from "../../../core/models/order-information.model";
     FormsModule,
     InputNumber,
     InputText,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    Select
   ],
   templateUrl: './order-form.component.html',
   styleUrl: './order-form.component.css'
@@ -37,7 +39,13 @@ export class OrderFormComponent {
   @Input() title = '';
   @Input() subtitle = '';
   @Input() submitButtonLabel = '';
+  @Input() saving = false;
   @Output() submitted = new EventEmitter<OrderInformation>();
+
+  defaultCities = [
+    'Dhaka', 'Chattogram', 'Sylhet', 'Rajshahi', 'Khulna', 'Barishal',
+    'Rangpur', 'Mymensingh', 'Cumilla', 'Bogura', 'Gazipur', 'Narayanganj'
+  ];
 
   ngOnInit() {
     this.initForm();
@@ -57,10 +65,6 @@ export class OrderFormComponent {
         this.createOrder()
       ])
     });
-  }
-
-  isInvalid(control: AbstractControl | null): boolean {
-    return !!control && control.invalid && (control.touched || control.dirty);
   }
 
   resetForm() {
@@ -111,13 +115,17 @@ export class OrderFormComponent {
     }
   }
 
+  isInvalid(control: AbstractControl | null): boolean {
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
   onSubmit() {
     if (this.orderForm.invalid) {
       this.orderForm.markAllAsTouched();
       return;
     }
 
-    const orderInformation = this.orderForm.getRawValue();
+    const orderInformation = this.orderForm.getRawValue() as OrderInformation;
 
     this.submitted.emit(orderInformation)
   }

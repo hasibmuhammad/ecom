@@ -1,1 +1,7 @@
-<app-order-form (submitted)="onSubmit($event)"></app-order-form>
+<app-order-form
+	title="Update Order"
+	subtitle="Enter customer information and update products to update an order."
+	submitButtonLabel="Update Order"
+	[saving]="isSaving"
+	(submitted)="onSubmit($event)"
+/>
