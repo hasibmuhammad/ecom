@@ -13,7 +13,5 @@ export const routes: Routes = [
     path: 'orders',
     loadComponent: () => import('./workspace/order/order-list/order-list.component').then(m => m.OrderListComponent)
   },
-
-  // always redirect to order/create route
   {path: '**', redirectTo: 'orders'},
 ];

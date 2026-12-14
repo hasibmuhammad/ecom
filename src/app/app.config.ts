@@ -15,7 +15,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimationsAsync(),
     providePrimeNG({
-      overlayOptions: {appendTo: 'body'},
       theme: {
         preset: Aura,
         options: {
@@ -23,8 +22,8 @@ export const appConfig: ApplicationConfig = {
           cssLayer: {
             name: 'primeng',
             order: 'theme, base, primeng'
-          }
-        }
+          },
+        },
       }
     }),
     provideHttpClient(),

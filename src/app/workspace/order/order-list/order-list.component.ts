@@ -87,7 +87,7 @@ export class OrderListComponent implements OnInit {
       rejectButtonProps: {label: 'Cancel', severity: 'secondary', outlined: true, size: 'small'},
       acceptButtonProps: {label: 'Delete', severity: 'danger', size: 'small'},
       accept: () => this.deleteOrder(id),
-    })
+    });
   }
 
   preview(order: OrderInformation) {
