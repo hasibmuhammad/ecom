@@ -10,11 +10,11 @@ import {Tag} from "primeng/tag";
 import {Avatar} from "primeng/avatar";
 import {Tooltip} from "primeng/tooltip";
 import {OrderService} from "../../../core/services/order.service";
-import {Skeleton} from "primeng/skeleton";
 import {ConfirmDialog} from "primeng/confirmdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
 import {Dialog} from "primeng/dialog";
 import {Badge} from "primeng/badge";
+import {OrderSkeletonRowComponent} from "../order-skeleton-row/order-skeleton-row.component";
 
 @Component({
   selector: 'app-order-list',
@@ -28,10 +28,10 @@ import {Badge} from "primeng/badge";
     Tag,
     Avatar,
     Tooltip,
-    Skeleton,
     ConfirmDialog,
     Dialog,
-    Badge
+    Badge,
+    OrderSkeletonRowComponent
   ],
   templateUrl: './order-list.component.html',
   styleUrl: './order-list.component.css'
@@ -53,7 +53,7 @@ export class OrderListComponent implements OnInit {
 
   loadOrders() {
     this.isLoading = true;
-    this.orderService.getAll().subscribe({
+    this.orderService.getOrders().subscribe({
       next: (response) => {
         this.orders = response;
         this.isLoading = false;
