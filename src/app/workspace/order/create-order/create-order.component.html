@@ -1,7 +1,9 @@
-<app-order-form
-	title="Create New Order"
-	subtitle="Enter customer information and add products to create an order."
-	submitButtonLabel="Create Order"
-	[saving]="isSaving"
-	(submitted)="onSubmit($event)"
-/>
+@if (state$ | async; as state) {
+	<app-order-form
+		title="Create New Order"
+		subtitle="Enter customer information and add products to create an order."
+		submitButtonLabel="Create Order"
+		[saving]="state.saving"
+		(submitted)="onSubmit($event)"
+	/>
+}

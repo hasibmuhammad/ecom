@@ -1,7 +1,7 @@
 import {inject, Injectable} from "@angular/core";
 import {HttpClient} from "@angular/common/http";
-import {environment} from "../../../environments/environment";
-import {OrderInformation} from "../models/order-information.model";
+import {environment} from "../../environments/environment";
+import {OrderInformation} from "../core/models/order-information.model";
 
 @Injectable({providedIn: 'root'})
 export class OrderService {
@@ -13,7 +13,7 @@ export class OrderService {
   }
 
   getOrders() {
-    return this.http.get<OrderInformation[]>(this.url)
+    return this.http.get<OrderInformation[]>(this.url);
   }
 
   getOrder(id: number | string) {

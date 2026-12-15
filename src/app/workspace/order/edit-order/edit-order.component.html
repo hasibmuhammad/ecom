@@ -1,10 +1,12 @@
-@if (order) {
-	<app-order-form
-		title="Update Order"
-		subtitle="Enter customer information and update products to update an order."
-		submitButtonLabel="Update Order"
-		[saving]="isSaving"
-		(submitted)="onSubmit($event)"
-		[initialValue]="order"
-	/>
+@if (state$ | async; as state) {
+	@if (state.order) {
+		<app-order-form
+			title="Update Order"
+			subtitle="Enter customer information and update products to update an order."
+			submitButtonLabel="Update Order"
+			[saving]="state.saving"
+			(submitted)="onSubmit($event)"
+			[initialValue]="state.order"
+		/>
+	}
 }

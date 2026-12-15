@@ -9,12 +9,13 @@ import {InputText} from "primeng/inputtext";
 import {Tag} from "primeng/tag";
 import {Avatar} from "primeng/avatar";
 import {Tooltip} from "primeng/tooltip";
-import {OrderService} from "../../../core/services/order.service";
 import {ConfirmDialog} from "primeng/confirmdialog";
-import {ConfirmationService, MessageService} from "primeng/api";
+import {ConfirmationService} from "primeng/api";
 import {Dialog} from "primeng/dialog";
 import {Badge} from "primeng/badge";
 import {OrderSkeletonRowComponent} from "../order-skeleton-row/order-skeleton-row.component";
+import {OrderFacade} from "../../../facades/order.facade";
+import {AsyncPipe} from "@angular/common";
 
 @Component({
   selector: 'app-order-list',
@@ -31,52 +32,30 @@ import {OrderSkeletonRowComponent} from "../order-skeleton-row/order-skeleton-ro
     ConfirmDialog,
     Dialog,
     Badge,
-    OrderSkeletonRowComponent
+    OrderSkeletonRowComponent,
+    AsyncPipe
   ],
   templateUrl: './order-list.component.html',
   styleUrl: './order-list.component.css'
 })
 export class OrderListComponent implements OnInit {
-  private messageService = inject(MessageService);
-  private confirmationService = inject(ConfirmationService)
-  private orderService = inject(OrderService)
+  private orderFacade = inject(OrderFacade);
+  private confirmationService = inject(ConfirmationService);
+
+  state$ = this.orderFacade.state$
 
   skeletonRows = Array.from({length: 10}, () => ({}));
-  orders: OrderInformation[] = [];
-  isLoading = false;
+
   previewVisible = false;
   selectedOrder: OrderInformation | null = null;
 
-  ngOnInit() {
-    this.loadOrders();
-  }
 
-  loadOrders() {
-    this.isLoading = true;
-    this.orderService.getOrders().subscribe({
-      next: (response) => {
-        this.orders = response;
-        this.isLoading = false;
-      }
-    });
+  ngOnInit() {
+    this.orderFacade.getOrders();
   }
 
   deleteOrder(id: number | string) {
-    return this.orderService.deleteOrder(id).subscribe({
-      next: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Order deleted successfully',
-        });
-        this.loadOrders();
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Failed to delete the order',
-        });
-      }
-    })
+    this.orderFacade.deleteOrder(id);
   }
 
   onDelete(id: number | string) {
