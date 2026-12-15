@@ -218,6 +218,11 @@
 																	placeholder="e.g. SKU-001"
 																	[class.border-red-400]="isInvalid(getItems(i).at(j).get('sku'))"
 																/>
+																@if (isInvalid(getItems(i).at(j).get('sku'))) {
+																	<small class="mt-1 block text-xs text-red-500">
+																		Sku is required
+																	</small>
+																}
 															</div>
 
 															<div>
@@ -236,6 +241,11 @@
 																	inputStyleClass="w-full"
 																	[class.border-red-400]="isInvalid(getItems(i).at(j).get('qty'))"
 																/>
+																@if (isInvalid(getItems(i).at(j).get('qty'))) {
+																	<small class="mt-1 block text-xs text-red-500">
+																		Quantity is required
+																	</small>
+																}
 															</div>
 														</div>
 													</div>
