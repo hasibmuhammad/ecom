@@ -1,4 +1,29 @@
 @import "tailwindcss";
 @import "primeicons/primeicons.css";
+
 @plugin "tailwindcss-primeui";
 
+/* Sidebar menu typography */
+.p-menu .p-menu-item-label {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+.p-menu .p-menu-submenu-label {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+.p-menu .p-menu-item-icon {
+    font-size: 14px !important;
+}
+
+.p-menu-item-link-active {
+    background: var(--p-primary-50);
+    border-radius: 0.5rem;
+}
+
+.p-menu-item-link-active .p-menu-item-label,
+.p-menu-item-link-active .p-menu-item-icon {
+    font-weight: 500 !important;
+}

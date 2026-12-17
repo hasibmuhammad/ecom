@@ -1,0 +1,99 @@
+<!-- Mobile Toggle -->
+<div class="md:hidden px-4 pt-4">
+	<p-button
+		icon="pi pi-bars"
+		severity="secondary"
+		size="large"
+		(click)="sidebarVisible = true"
+	/>
+</div>
+
+<!-- Desktop Sidebar -->
+<aside class="hidden md:flex fixed inset-y-0 left-0 z-40 w-64 flex-col border-r border-slate-200 bg-white">
+
+	<!-- Header -->
+	<div class="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 px-5">
+		<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-primary-600">
+			<i class="pi pi-shopping-bag"></i>
+		</div>
+
+		<div>
+			<h2 class="text-sm font-semibold text-slate-900">Order Management</h2>
+			<p class="text-xs text-slate-500">Admin Panel</p>
+		</div>
+	</div>
+
+	<!-- Navigation -->
+	<div class="flex-1 overflow-y-auto p-3">
+		<p-menu
+			[model]="items"
+			styleClass="w-full border-none"
+		/>
+	</div>
+
+	<!-- Footer -->
+	<div class="shrink-0 border-t border-slate-200 p-4">
+		<div class="flex items-center gap-3">
+			<p-avatar
+				icon="pi pi-user"
+				shape="circle"
+				styleClass="!bg-primary-50 !text-primary-700"
+			/>
+
+			<div class="min-w-0 flex-1">
+				<p class="truncate text-sm font-semibold text-slate-800">Administrator</p>
+				<p class="truncate text-xs text-slate-500">{{ `admin@example.com` }}</p>
+			</div>
+
+			<i class="pi pi-ellipsis-h text-slate-400"></i>
+		</div>
+	</div>
+
+</aside>
+
+<!-- Mobile Drawer -->
+<p-drawer
+	[(visible)]="sidebarVisible"
+	position="left"
+	styleClass="!w-64 md:hidden"
+	[blockScroll]="true"
+	[modal]="true">
+
+	<ng-template #header>
+		<div class="flex items-center gap-3">
+			<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-primary-600">
+				<i class="pi pi-shopping-bag"></i>
+			</div>
+
+			<div>
+				<h2 class="text-sm font-semibold text-slate-900">Order Management</h2>
+				<p class="text-xs text-slate-500">Admin Panel</p>
+			</div>
+		</div>
+	</ng-template>
+
+	<div class="flex h-full flex-col">
+		<div class="flex-1">
+			<p-menu
+				[model]="items"
+				styleClass="border-none"
+			/>
+		</div>
+
+		<div class="border-t border-slate-200 pt-4">
+			<div class="flex items-center gap-3">
+				<p-avatar
+					icon="pi pi-user"
+					shape="circle"
+					styleClass="!bg-primary-50 !text-primary-700"
+				/>
+
+				<div>
+					<p class="text-sm font-semibold text-slate-800">Administrator</p>
+					<p class="text-xs text-slate-500">{{ `admin@example.com` }}</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</p-drawer>

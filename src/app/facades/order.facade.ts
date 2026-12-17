@@ -40,12 +40,8 @@ export class OrderFacade {
       next: (orders) => {
         this.ordersSubject.next(orders)
       },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load orders'
-        });
+      error: (error) => {
+        console.error("Error loading orders", error);
       }
     })
   }
