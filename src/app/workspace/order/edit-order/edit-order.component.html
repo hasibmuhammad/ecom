@@ -1,4 +1,9 @@
 @if (state$ | async; as state) {
+	@if (state.loading) {
+		<div class="flex items-center justify-center h-screen">
+			<span class="pi pi-spinner text-4xl text-primary animate animate-spin"></span>
+		</div>
+	}
 	@if (state.order) {
 		<app-order-form
 			title="Update Order"
