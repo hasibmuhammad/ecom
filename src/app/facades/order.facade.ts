@@ -3,7 +3,7 @@ import {OrderInformation} from "../core/models/order-information.model";
 import {OrderService} from "../services/order.service";
 import {MessageService} from "primeng/api";
 import {Router} from "@angular/router";
-import {BehaviorSubject, combineLatest, finalize} from "rxjs";
+import {BehaviorSubject, combineLatest, finalize, tap} from "rxjs";
 
 @Injectable({providedIn: "root"})
 
@@ -16,7 +16,7 @@ export class OrderFacade {
   private orderSubject = new BehaviorSubject<OrderInformation | null>(null);
   private savingSubject = new BehaviorSubject<boolean>(false);
   private loadingSubject = new BehaviorSubject<boolean>(false);
-  
+
   orders$ = this.ordersSubject.asObservable();
   order$ = this.orderSubject.asObservable();
   loading$ = this.loadingSubject.asObservable();
@@ -61,6 +61,9 @@ export class OrderFacade {
     ).subscribe({
       next: response => {
         this.orderSubject.next(response);
+      },
+      error: (error) => {
+        console.error("Error loading order", error);
       }
     });
   }
@@ -114,8 +117,8 @@ export class OrderFacade {
   }
 
   deleteOrder(id: number | string) {
-    return this.orderService.deleteOrder(id).pipe(
-      finalize(() => {
+    this.orderService.deleteOrder(id).pipe(
+      tap(() => {
         const currentOrders = this.ordersSubject.value;
         this.ordersSubject.next(currentOrders.filter(order => order.id !== id));
       })
